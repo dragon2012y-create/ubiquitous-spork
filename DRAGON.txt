@@ -1,0 +1,301 @@
+--==================================================
+--  DRAGON  |  ผู้สร้างสคริปต์นี้คือ คุณธีระพัฒน์
+--==================================================
+
+-- ⚙️ ตั้งค่า
+local CORRECT_KEY = "DRAGON"   -- คีย์ (ไม่สนตัวเล็ก-ใหญ่)
+local BG_IMAGE = "https://raw.githubusercontent.com/dragon2012y-create/effective-octo-eureka/refs/heads/main/file_000000008c1882078edf383aba6ca334.png"
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+
+--==================================================
+-- โหลดหน้าต่างหลัก (WindUI) หลังใส่คีย์ถูก
+--==================================================
+local function LoadMain()
+    local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+    -- ใช้รูปอนิเมะเดียวกับหน้าใส่คีย์ เป็นพื้นหลังเมนู
+    local bgAsset = BG_IMAGE
+    pcall(function()
+        if isfile and isfile("DRAGON_bg.png") and getcustomasset then
+            bgAsset = getcustomasset("DRAGON_bg.png")
+        end
+    end)
+
+    local Window = WindUI:CreateWindow({
+        Title = "ผู้สร้างสคริปต์นี้คือ คุณธีระพัฒน์",
+        Icon = "lucide:shield",
+        Background = bgAsset,               -- รูปพื้นหลังเมนู
+        BackgroundImageTransparency = 0.45, -- ความจางของรูป (0 = ชัดสุด, 1 = มองไม่เห็น)
+    })
+
+    local PlayerTab = Window:Tab({
+        Title = "ผู้เล่น",
+        Icon = "lucide:user"
+    })
+
+    -- ใส่ฟีเจอร์ในแท็บผู้เล่นตรงนี้ เช่น PlayerTab:Button({...}) หรือ PlayerTab:Slider({...})
+end
+
+--==================================================
+-- โหลดรูปพื้นหลัง (รองรับทั้ง rbxassetid และลิงก์ https)
+--==================================================
+local function getBackground()
+    if BG_IMAGE:match("^https?://") then
+        if writefile and getcustomasset then
+            local ok, data = pcall(function() return game:HttpGet(BG_IMAGE) end)
+            if ok and data then
+                writefile("DRAGON_bg.png", data)
+                return getcustomasset("DRAGON_bg.png")
+            end
+        end
+        return ""
+    end
+    return BG_IMAGE
+end
+
+--==================================================
+-- สร้างหน้าใส่คีย์แบบอนิเมะ (พื้นหลังเต็มจอ)
+--==================================================
+local parentGui
+pcall(function() parentGui = gethui and gethui() or game:GetService("CoreGui") end)
+if not parentGui then parentGui = Players.LocalPlayer:WaitForChild("PlayerGui") end
+
+local WHITE = Color3.fromRGB(255, 255, 255)
+local GRAY  = Color3.fromRGB(170, 170, 170)
+
+local function corner(obj, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r or 10)
+    c.Parent = obj
+end
+
+local function stroke(obj, thick, transp)
+    local s = Instance.new("UIStroke")
+    s.Color = WHITE
+    s.Thickness = thick or 1
+    s.Transparency = transp or 0.5
+    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    s.Parent = obj
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DRAGON_Key"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = parentGui
+
+-- พื้นหลังรูปอนิเมะเต็มจอ
+local bg = Instance.new("ImageLabel")
+bg.Size = UDim2.fromScale(1, 1)
+bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+bg.BorderSizePixel = 0
+bg.Image = getBackground()
+bg.ScaleType = Enum.ScaleType.Crop
+bg.Parent = gui
+
+-- ชั้นมืดทับรูปนิดหน่อยให้ตัวหนังสืออ่านง่าย
+local shade = Instance.new("Frame")
+shade.Size = UDim2.fromScale(1, 1)
+shade.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+shade.BackgroundTransparency = 0.6
+shade.BorderSizePixel = 0
+shade.Parent = bg
+
+-- ปุ่ม X ปิด มุมขวาบน
+local closeBtn = Instance.new("TextButton")
+closeBtn.AnchorPoint = Vector2.new(1, 0)
+closeBtn.Position = UDim2.new(1, -20, 0, 20)
+closeBtn.Size = UDim2.fromOffset(50, 50)
+closeBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+closeBtn.BackgroundTransparency = 0.3
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = WHITE
+closeBtn.TextSize = 24
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = bg
+corner(closeBtn, 10)
+stroke(closeBtn, 1, 0.6)
+
+-- กล่องใส่คีย์ (ฝั่งขวา)
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(1, 0.5)
+panel.Position = UDim2.new(0.95, 0, 0.55, 0)
+panel.Size = UDim2.new(0.42, 0, 0, 250)
+panel.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+panel.BackgroundTransparency = 0.2
+panel.Parent = bg
+corner(panel, 12)
+stroke(panel, 1.5, 0.15)
+
+local sizeLimit = Instance.new("UISizeConstraint")
+sizeLimit.MinSize = Vector2.new(300, 250)
+sizeLimit.MaxSize = Vector2.new(480, 250)
+sizeLimit.Parent = panel
+
+local pad = Instance.new("UIPadding")
+pad.PaddingTop = UDim.new(0, 20)
+pad.PaddingBottom = UDim.new(0, 20)
+pad.PaddingLeft = UDim.new(0, 20)
+pad.PaddingRight = UDim.new(0, 20)
+pad.Parent = panel
+
+-- ไอคอนโล่
+local shield = Instance.new("TextLabel")
+shield.Size = UDim2.fromOffset(36, 36)
+shield.BackgroundTransparency = 1
+shield.Text = "🛡️"
+shield.TextSize = 28
+shield.TextColor3 = WHITE
+shield.Parent = panel
+
+-- หัวข้อ
+local title = Instance.new("TextLabel")
+title.Position = UDim2.fromOffset(48, 0)
+title.Size = UDim2.new(1, -48, 0, 36)
+title.BackgroundTransparency = 1
+title.Text = "Key Verification"
+title.Font = Enum.Font.Garamond
+title.TextSize = 30
+title.TextColor3 = WHITE
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = panel
+
+-- ข้อความใต้หัวข้อ
+local note = Instance.new("TextLabel")
+note.Position = UDim2.fromOffset(0, 44)
+note.Size = UDim2.new(1, 0, 0, 22)
+note.BackgroundTransparency = 1
+note.Text = "กรุณากรอกคีย์เพื่อเข้าใช้งาน"
+note.Font = Enum.Font.Gotham
+note.TextSize = 16
+note.TextColor3 = GRAY
+note.TextXAlignment = Enum.TextXAlignment.Left
+note.Parent = panel
+
+-- ช่องกรอกคีย์
+local boxFrame = Instance.new("Frame")
+boxFrame.Position = UDim2.fromOffset(0, 80)
+boxFrame.Size = UDim2.new(1, 0, 0, 48)
+boxFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+boxFrame.BackgroundTransparency = 0.2
+boxFrame.Parent = panel
+corner(boxFrame, 10)
+stroke(boxFrame, 1, 0.6)
+
+local keyIcon = Instance.new("TextLabel")
+keyIcon.Size = UDim2.fromOffset(44, 48)
+keyIcon.BackgroundTransparency = 1
+keyIcon.Text = "🔑"
+keyIcon.TextSize = 20
+keyIcon.TextColor3 = WHITE
+keyIcon.Parent = boxFrame
+
+local keyBox = Instance.new("TextBox")
+keyBox.Position = UDim2.fromOffset(48, 0)
+keyBox.Size = UDim2.new(1, -56, 1, 0)
+keyBox.BackgroundTransparency = 1
+keyBox.Text = ""
+keyBox.PlaceholderText = "Enter Key"
+keyBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
+keyBox.Font = Enum.Font.Garamond
+keyBox.TextSize = 22
+keyBox.TextColor3 = WHITE
+keyBox.TextXAlignment = Enum.TextXAlignment.Left
+keyBox.ClearTextOnFocus = false
+keyBox.Parent = boxFrame
+
+-- ข้อความแจ้งผล (คีย์ผิด/ถูก)
+local status = Instance.new("TextLabel")
+status.Position = UDim2.fromOffset(0, 134)
+status.Size = UDim2.new(1, 0, 0, 20)
+status.BackgroundTransparency = 1
+status.Text = ""
+status.Font = Enum.Font.Gotham
+status.TextSize = 14
+status.TextColor3 = Color3.fromRGB(255, 90, 90)
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.Parent = panel
+
+-- ปุ่มแบบกรอบขาว
+local function makeButton(text, anchorRight)
+    local b = Instance.new("TextButton")
+    b.AnchorPoint = Vector2.new(anchorRight and 1 or 0, 1)
+    b.Position = UDim2.new(anchorRight and 1 or 0, 0, 1, 0)
+    b.Size = UDim2.new(0.42, 0, 0, 46)
+    b.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    b.BackgroundTransparency = 0.2
+    b.Text = text
+    b.Font = Enum.Font.Garamond
+    b.TextSize = 24
+    b.TextColor3 = WHITE
+    b.AutoButtonColor = true
+    b.Parent = panel
+    corner(b, 10)
+    stroke(b, 1, 0.4)
+    return b
+end
+
+local exitBtn   = makeButton("⇦  Exit", false)
+local submitBtn = makeButton("→  Submit", true)
+
+--==================================================
+-- การทำงาน
+--==================================================
+local busy = false
+
+local function shake()
+    local orig = panel.Position
+    for _, x in ipairs({-10, 10, -7, 7, -3, 3, 0}) do
+        panel.Position = orig + UDim2.fromOffset(x, 0)
+        task.wait(0.03)
+    end
+    panel.Position = orig
+end
+
+local function closeGui()
+    gui:Destroy()
+end
+
+local function submit()
+    if busy then return end
+    local typed = keyBox.Text:gsub("%s", "")
+
+    if string.upper(typed) == string.upper(CORRECT_KEY) then
+        busy = true
+        status.TextColor3 = Color3.fromRGB(120, 255, 140)
+        status.Text = "คีย์ถูกต้อง! กำลังโหลด..."
+
+        local info = TweenInfo.new(0.4)
+        for _, obj in ipairs(gui:GetDescendants()) do
+            if obj:IsA("GuiObject") then
+                TweenService:Create(obj, info, {BackgroundTransparency = 1}):Play()
+            end
+            if obj:IsA("ImageLabel") then
+                TweenService:Create(obj, info, {ImageTransparency = 1}):Play()
+            end
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+                TweenService:Create(obj, info, {TextTransparency = 1}):Play()
+            end
+            if obj:IsA("UIStroke") then
+                TweenService:Create(obj, info, {Transparency = 1}):Play()
+            end
+        end
+        task.wait(0.45)
+        closeGui()
+        LoadMain()
+    else
+        status.TextColor3 = Color3.fromRGB(255, 90, 90)
+        status.Text = "คีย์ไม่ถูกต้อง ลองอีกครั้ง"
+        task.spawn(shake)
+    end
+end
+
+submitBtn.MouseButton1Click:Connect(submit)
+keyBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then submit() end
+end)
+exitBtn.MouseButton1Click:Connect(closeGui)
+closeBtn.MouseButton1Click:Connect(closeGui)
